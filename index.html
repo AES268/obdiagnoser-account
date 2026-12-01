@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>OBDiagnoser account</title>
+<style>body{font:18px system-ui;max-width:34rem;margin:12vh auto;padding:24px}input,button{font:inherit;padding:12px;margin:8px 0;width:100%;box-sizing:border-box}</style>
+<h1>OBDiagnoser account</h1><p id="status" role="status">Checking email confirmation…</p>
+<form hidden><label>New password (at least 12 characters)<input type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label><button>Set password</button></form>
+<script type="module">
+// Host this page over HTTPS. Replace only these public configuration values at deployment.
+const url = 'https://zharoyjedkrmgkrkwdws.supabase.co', key = 'sb_publishable_gIuIxP9QmSaklfmkEE9dOQ_T65qhNOO';
+const params = new URLSearchParams(location.hash.slice(1));
+history.replaceState(null, '', location.pathname);
+const status = document.querySelector('#status'), form = document.querySelector('form');
+let token = params.get('access_token');
+if (params.has('error')) status.textContent = 'This link expired or was already used. Request another email in OBDiagnoser.';
+else if (params.get('type') === 'recovery' && token) {
+  status.textContent = 'Choose a new password, then sign in with your username in either app.';
+  form.hidden = false;
+  form.addEventListener('submit', async event => {
+    event.preventDefault(); form.querySelector('button').disabled = true;
+    try {
+      const result = await fetch(url + '/auth/v1/user', {method:'PUT', headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'}, body:JSON.stringify({password:form.querySelector('input').value})});
+      if (!result.ok) throw Error();
+      form.reset(); form.hidden = true; token = null;
+      status.textContent = 'Password updated. Return to OBDiagnoser and sign in.';
+    } catch { status.textContent = 'Password update failed. Retry or request a fresh recovery email.'; }
+    finally { form.querySelector('button').disabled = false; }
+  });
+} else { token = null; status.textContent = 'Email verified. Return to OBDiagnoser and sign in with your username and password.'; }
+</script></html>
